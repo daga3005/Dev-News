@@ -3,6 +3,7 @@ import { useNews } from '../context/NewsContext';
 import { SidebarFilters } from '../components/SidebarFilters';
 import { NewsCard } from '../components/NewsCard';
 import { useSettings } from '../context/SettingsContext';
+import Hero from '../components/Hero';
 
 export const HomePage: React.FC = () => {
   const { news } = useNews();
@@ -40,42 +41,67 @@ export const HomePage: React.FC = () => {
   }, [news, selectedStacks, difficulty, contentType, maxReadTime, search, focusMode, mutedKeywords]);
 
   return (
-    <div className="flex flex-col md:flex-row gap-4">
-      <SidebarFilters
-        selectedStacks={selectedStacks}
-        onStacksChange={setSelectedStacks}
-        difficulty={difficulty}
-        onDifficultyChange={setDifficulty}
-        contentType={contentType}
-        onContentTypeChange={setContentType}
-        maxReadTime={maxReadTime}
-        onMaxReadTimeChange={setMaxReadTime}
-      />
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 py-10 px-4">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-8">
 
-      <section className="flex-1 flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold">Feed de desarrollo de software</h1>
-          <input
-            type="search"
-            placeholder="Buscar por título o resumen..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full sm:w-64 text-xs border border-slate-300 dark:border-slate-700 rounded px-2 py-1 bg-white dark:bg-slate-900"
+        {/* Sidebar */}
+        <aside className="
+          w-full md:w-72 
+          bg-white/70 dark:bg-slate-900/70 
+          backdrop-blur 
+          border border-slate-200 dark:border-slate-800 
+          rounded-2xl p-6 shadow-xl 
+          h-fit sticky top-6 space-y-6
+        ">
+          <SidebarFilters
+            selectedStacks={selectedStacks}
+            onStacksChange={setSelectedStacks}
+            difficulty={difficulty}
+            onDifficultyChange={setDifficulty}
+            contentType={contentType}
+            onContentTypeChange={setContentType}
+            maxReadTime={maxReadTime}
+            onMaxReadTimeChange={setMaxReadTime}
           />
-        </div>
+        </aside>
 
-        {filteredNews.length === 0 ? (
-          <p className="text-sm text-slate-500 mt-4">
-            No hay resultados con los filtros actuales. Prueba a relajarlos un poco.
-          </p>
-        ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {filteredNews.map(item => (
-              <NewsCard key={item.id} item={item} />
-            ))}
-          </div>
-        )}
-      </section>
+        {/* Main content */}
+        <section className="flex-1 flex flex-col gap-10">
+
+          {/* Hero */}
+         <Hero search={search} setSearch={setSearch}/>
+
+          {/* Results */}
+          {filteredNews.length === 0 ? (
+            <div className="text-center py-20 text-slate-500">
+              <p className="text-xl font-semibold">No hay resultados</p>
+              <p className="text-sm mt-1">Prueba ajustando los filtros o la búsqueda</p>
+            </div>
+          ) : (
+            <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredNews.map(item => (
+                <div
+                  key={item.id}
+                  className="
+                    bg-white dark:bg-slate-900 
+                    border border-slate-200 dark:border-slate-800 
+                    rounded-2xl shadow-sm 
+                    hover:shadow-xl hover:scale-[1.02] 
+                    transition-all overflow-hidden
+                  "
+                >
+                  {/* Optional: placeholder image */}
+                  <div className="h-40 bg-slate-200 dark:bg-slate-800" />
+
+                  <div className="p-4">
+                    <NewsCard item={item} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 };

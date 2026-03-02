@@ -28,18 +28,29 @@ const SettingsContext = createContext<SettingsContextValue | undefined>(undefine
 export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
 
-  useEffect(() => {
+ useEffect(() => {
+  const root = document.documentElement;
+
+  const applyTheme = () => {
     if (settings.theme === 'dark') {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
     } else if (settings.theme === 'light') {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
     } else {
-      document.documentElement.classList.toggle(
-        'dark',
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-      );
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.classList.toggle('dark', isDark);
     }
-  }, [settings.theme]);
+  };
+
+  applyTheme();
+
+  // Si el usuario usa "system", escucha cambios del SO
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  media.addEventListener('change', applyTheme);
+
+  return () => media.removeEventListener('change', applyTheme);
+}, [settings.theme]);
+
 
   const value: SettingsContextValue = {
     ...settings,
